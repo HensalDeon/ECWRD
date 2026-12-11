@@ -212,13 +212,13 @@
 			ctx.setTransform( dpr, 0, 0, dpr, 0, 0 );
 
 			// Fine sand: many tiny grains, density scaled to the hero's area.
-			var count = Math.round( ( w * h ) / ( w < 768 ? 700 : 850 ) );
-			count = Math.max( 400, Math.min( count, w < 768 ? 900 : 2400 ) );
+			var count = Math.round( ( w * h ) / ( w < 768 ? 320 : 380 ) );
+			count = Math.max( 800, Math.min( count, w < 768 ? 2000 : 6000 ) );
 			field = [];
 			for ( var i = 0; i < count; i++ ) {
 				var row = i % ROWS;
 				// Mostly powder-fine, with an occasional slightly heavier grain.
-				var r = Math.random() < 0.06 ? 0.7 + Math.random() * 0.5 : 0.25 + Math.random() * 0.45;
+				var r = Math.random() < 0.03 ? 0.45 + Math.random() * 0.35 : 0.15 + Math.random() * 0.3;
 				field.push( {
 					x: Math.random() * w,
 					y: Math.random() * h,
@@ -227,7 +227,7 @@
 					ty: h * 0.2 + ( row * ( h * 0.56 ) ) / ( ROWS - 1 ) + ( Math.random() - 0.5 ) * 1.5,
 					r: r,
 					c: i % GRAINS.length,
-					a: 0.35 + Math.random() * 0.55,
+					a: 0.45 + Math.random() * 0.5,
 					ph: Math.random() * Math.PI * 2,
 					sp: 0.3 + Math.random() * 0.7,
 					d: 0.3 + Math.random() * 0.7,
