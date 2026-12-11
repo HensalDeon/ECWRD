@@ -197,7 +197,7 @@
 
 		var ctx = canvas.getContext( '2d' );
 		var GRAINS = [ '#B08D57', '#C4A882', '#8A6A3F', '#9C8A6B' ];
-		var ROWS = 9;
+		var ROWS = 14;
 		var w = 0;
 		var h = 0;
 		var field = [];
@@ -211,24 +211,32 @@
 			canvas.height = h * dpr;
 			ctx.setTransform( dpr, 0, 0, dpr, 0, 0 );
 
-			var count = w < 768 ? 120 : 260;
+			// Fine sand: many tiny grains, density scaled to the hero's area.
+			var count = Math.round( ( w * h ) / ( w < 768 ? 700 : 850 ) );
+			count = Math.max( 400, Math.min( count, w < 768 ? 900 : 2400 ) );
 			field = [];
 			for ( var i = 0; i < count; i++ ) {
 				var row = i % ROWS;
+				// Mostly powder-fine, with an occasional slightly heavier grain.
+				var r = Math.random() < 0.06 ? 0.7 + Math.random() * 0.5 : 0.25 + Math.random() * 0.45;
 				field.push( {
 					x: Math.random() * w,
 					y: Math.random() * h,
-					vx: 0.12 + Math.random() * 0.28,
-					tx: ( i / count ) * w + ( Math.random() - 0.5 ) * 12,
-					ty: h * 0.2 + ( row * ( h * 0.56 ) ) / ( ROWS - 1 ) + ( Math.random() - 0.5 ) * 2.5,
-					r: 0.7 + Math.random() * 1.7,
-					c: GRAINS[ i % GRAINS.length ],
-					a: 0.3 + Math.random() * 0.55,
+					vx: 0.08 + Math.random() * 0.22,
+					tx: ( i / count ) * w + ( Math.random() - 0.5 ) * 8,
+					ty: h * 0.2 + ( row * ( h * 0.56 ) ) / ( ROWS - 1 ) + ( Math.random() - 0.5 ) * 1.5,
+					r: r,
+					c: i % GRAINS.length,
+					a: 0.35 + Math.random() * 0.55,
 					ph: Math.random() * Math.PI * 2,
 					sp: 0.3 + Math.random() * 0.7,
 					d: 0.3 + Math.random() * 0.7,
 				} );
 			}
+			// Group by colour so each frame switches fillStyle only a few times.
+			field.sort( function ( a, b ) {
+				return a.c - b.c;
+			} );
 		}
 
 		function frame( t ) {
@@ -245,6 +253,7 @@
 			var time = t * 0.001;
 
 			ctx.clearRect( 0, 0, w, h );
+			var colour = -1;
 			for ( var i = 0; i < field.length; i++ ) {
 				var pt = field[ i ];
 				pt.x += pt.vx * ( 1 - p );
@@ -256,11 +265,15 @@
 				var x = nx + ( pt.tx - nx ) * p + mouse.x * 14 * pt.d * ( 1 - p );
 				var y = ny + ( pt.ty - ny ) * p + mouse.y * 10 * pt.d * ( 1 - p );
 
+				if ( pt.c !== colour ) {
+					colour = pt.c;
+					ctx.fillStyle = GRAINS[ colour ];
+				}
+				// At sub-pixel sizes a square reads as a round grain and is far
+				// cheaper to draw than an arc.
+				var size = pt.r * 2 * ( 1 - p * 0.3 );
 				ctx.globalAlpha = pt.a;
-				ctx.fillStyle = pt.c;
-				ctx.beginPath();
-				ctx.arc( x, y, pt.r * ( 1 - p * 0.3 ), 0, Math.PI * 2 );
-				ctx.fill();
+				ctx.fillRect( x - size / 2, y - size / 2, size, size );
 			}
 			ctx.globalAlpha = 1;
 
