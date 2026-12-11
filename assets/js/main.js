@@ -218,7 +218,7 @@
 			for ( var i = 0; i < count; i++ ) {
 				var row = i % ROWS;
 				// Mostly powder-fine, with an occasional slightly heavier grain.
-				var r = Math.random() < 0.03 ? 0.5 + Math.random() * 0.35 : 0.2 + Math.random() * 0.32;
+				var r = Math.random() < 0.03 ? 0.65 + Math.random() * 0.4 : 0.28 + Math.random() * 0.4;
 				field.push( {
 					x: Math.random() * w,
 					y: Math.random() * h,
