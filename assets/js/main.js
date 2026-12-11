@@ -186,8 +186,7 @@
 	/* ---------------------------------------------------------------------
 	 * Sand-particle hero
 	 *
-	 * Grains drift and follow the cursor; as the visitor scrolls they settle
-	 * into ordered rows.
+	 * Grains drift slowly and follow the cursor. Scrolling does not move them.
 	 * ------------------------------------------------------------------ */
 	function initSandHero() {
 		var canvas = doc.querySelector( '[data-sand-canvas]' );
@@ -197,7 +196,6 @@
 
 		var ctx = canvas.getContext( '2d' );
 		var GRAINS = [ '#B08D57', '#C4A882', '#8A6A3F', '#9C8A6B' ];
-		var ROWS = 14;
 		var w = 0;
 		var h = 0;
 		var field = [];
@@ -216,15 +214,12 @@
 			count = Math.max( 800, Math.min( count, w < 768 ? 2000 : 6000 ) );
 			field = [];
 			for ( var i = 0; i < count; i++ ) {
-				var row = i % ROWS;
 				// Mostly powder-fine, with an occasional slightly heavier grain.
 				var r = Math.random() < 0.03 ? 0.65 + Math.random() * 0.4 : 0.28 + Math.random() * 0.4;
 				field.push( {
 					x: Math.random() * w,
 					y: Math.random() * h,
 					vx: 0.08 + Math.random() * 0.22,
-					tx: ( i / count ) * w + ( Math.random() - 0.5 ) * 8,
-					ty: h * 0.2 + ( row * ( h * 0.56 ) ) / ( ROWS - 1 ) + ( Math.random() - 0.5 ) * 1.5,
 					r: r,
 					c: i % GRAINS.length,
 					a: 0.65 + Math.random() * 0.35,
@@ -248,22 +243,18 @@
 				return;
 			}
 
-			var raw = Math.min( 1, Math.max( 0, scrollY / ( h * 0.85 ) ) );
-			var p = 1 - Math.pow( 1 - raw, 3 );
 			var time = t * 0.001;
 
 			ctx.clearRect( 0, 0, w, h );
 			var colour = -1;
 			for ( var i = 0; i < field.length; i++ ) {
 				var pt = field[ i ];
-				pt.x += pt.vx * ( 1 - p );
+				pt.x += pt.vx;
 				if ( pt.x > w + 20 ) {
 					pt.x = -20;
 				}
-				var nx = pt.x + Math.sin( time * pt.sp + pt.ph ) * 10;
-				var ny = pt.y + Math.cos( time * pt.sp * 0.8 + pt.ph ) * 8;
-				var x = nx + ( pt.tx - nx ) * p + mouse.x * 14 * pt.d * ( 1 - p );
-				var y = ny + ( pt.ty - ny ) * p + mouse.y * 10 * pt.d * ( 1 - p );
+				var x = pt.x + Math.sin( time * pt.sp + pt.ph ) * 10 + mouse.x * 14 * pt.d;
+				var y = pt.y + Math.cos( time * pt.sp * 0.8 + pt.ph ) * 8 + mouse.y * 10 * pt.d;
 
 				if ( pt.c !== colour ) {
 					colour = pt.c;
@@ -271,7 +262,7 @@
 				}
 				// At sub-pixel sizes a square reads as a round grain and is far
 				// cheaper to draw than an arc.
-				var size = pt.r * 2 * ( 1 - p * 0.3 );
+				var size = pt.r * 2;
 				ctx.globalAlpha = pt.a;
 				ctx.fillRect( x - size / 2, y - size / 2, size, size );
 			}
